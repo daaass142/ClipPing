@@ -1,8 +1,14 @@
 name: CI
 
 on:
+  push:
+    branches: [master]
   pull_request:
     branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -84,3 +90,17 @@ jobs:
       - name: Stop ClipPing
         if: always()
         run: taskkill /F /IM ClipPing.exe 2>nul || exit /b 0
+
+      - name: Publish direct ClipPing.exe to latest-dev Release
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "latest-dev"
+          $exists = gh release view $tag 2>$null
+          if (-not $exists) {
+            gh release create $tag build/ClipPing.exe build/ClipPing-Setup.exe --title "最新中文深色版 ClipPing（自动构建）" --notes "由 GitHub Actions 自动构建的汉化+深色模式版 ClipPing，提供单文件便携版 ClipPing.exe（无需解压）与安装版 ClipPing-Setup.exe。"
+          } else {
+            gh release upload $tag build/ClipPing.exe build/ClipPing-Setup.exe --clobber
+          }
