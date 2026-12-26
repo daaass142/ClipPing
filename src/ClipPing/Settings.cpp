@@ -3,6 +3,7 @@
 
 #include <format>
 
+#include "DarkMode.h"
 #include "Overlay.h"
 #include "resource.h"
 
@@ -161,6 +162,12 @@ bool Settings::ShowDialog(HWND parent, HINSTANCE instance, Overlay& overlay)
 
 INT_PTR CALLBACK Settings::DlgProc(HWND dialog, UINT msg, WPARAM wParam, LPARAM lParam)
 {
+	INT_PTR darkResult = FALSE;
+	if (DarkMode::HandleDialogMessage(dialog, msg, wParam, lParam, darkResult))
+	{
+		return darkResult;
+	}
+
 	auto* ctx = (DlgContext*)GetWindowLongPtr(dialog, DWLP_USER);
 
 	switch (msg)
@@ -170,6 +177,7 @@ INT_PTR CALLBACK Settings::DlgProc(HWND dialog, UINT msg, WPARAM wParam, LPARAM 
 		ctx = (DlgContext*)lParam;
 		SetWindowLongPtr(dialog, DWLP_USER, lParam);
 		ctx->settings->_dialogHwnd = dialog;
+		DarkMode::ApplyToDialog(dialog);
 
 		CheckDlgButton(dialog, IDC_CHK_AUTOSTART,
 			(ctx->settings->isFirstLaunch || GetAutoStart()) ? BST_CHECKED : BST_UNCHECKED);

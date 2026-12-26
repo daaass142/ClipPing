@@ -14,6 +14,7 @@
 #include <gdiplus.h>
 
 #include "resource.h"
+#include "DarkMode.h"
 #include "Overlay.h"
 #include "Settings.h"
 
@@ -30,10 +31,17 @@ struct AppState
 
 	static INT_PTR CALLBACK AboutDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 	{
+		INT_PTR darkResult = FALSE;
+		if (DarkMode::HandleDialogMessage(hwnd, msg, wParam, lParam, darkResult))
+		{
+			return darkResult;
+		}
+
 		switch (msg)
 		{
 		case WM_INITDIALOG:
 			{
+				DarkMode::ApplyToDialog(hwnd);
 				wchar_t path[MAX_PATH];
 				GetModuleFileName(nullptr, path, MAX_PATH);
 
@@ -63,12 +71,30 @@ struct AppState
 		case WM_NOTIFY:
 			{
 				const auto nmhdr = (NMHDR*)lParam;
-				if ((nmhdr->idFrom == IDC_LNK_TWITTER || nmhdr->idFrom == IDC_LNK_GITHUB)
-					&& (nmhdr->code == NM_CLICK || nmhdr->code == NM_RETURN))
+				if (nmhdr->idFrom == IDC_LNK_TWITTER || nmhdr->idFrom == IDC_LNK_GITHUB)
 				{
-					const auto link = (NMLINK*)lParam;
-					ShellExecute(hwnd, L"open", link->item.szUrl, nullptr, nullptr, SW_SHOWNORMAL);
-					return TRUE;
+					if (nmhdr->code == NM_CLICK || nmhdr->code == NM_RETURN)
+					{
+						const auto link = (NMLINK*)lParam;
+						ShellExecute(hwnd, L"open", link->item.szUrl, nullptr, nullptr, SW_SHOWNORMAL);
+						return TRUE;
+					}
+					if (nmhdr->code == NM_CUSTOMDRAW && DarkMode::IsSystemDarkMode())
+					{
+						const auto cd = (NMCUSTOMDRAW*)lParam;
+						if (cd->dwDrawStage == CDDS_PREPAINT)
+						{
+							SetWindowLongPtr(hwnd, DWLP_MSGRESULT, CDRF_NOTIFYITEMDRAW);
+							return TRUE;
+						}
+						if (cd->dwDrawStage == CDDS_ITEMPREPAINT)
+						{
+							SetTextColor(cd->hdc, RGB(118, 185, 255));
+							SetBkColor(cd->hdc, RGB(32, 32, 32));
+							SetWindowLongPtr(hwnd, DWLP_MSGRESULT, CDRF_DODEFAULT);
+							return TRUE;
+						}
+					}
 				}
 			}
 			break;
@@ -87,6 +113,7 @@ struct AppState
 
 	static void ShowTrayMenu(HWND hwnd)
 	{
+		DarkMode::RefreshAppMode();
 		const auto menu = CreatePopupMenu();
 		AppendMenu(menu, MF_STRING, IDM_SETTINGS, L"Settings...");
 		AppendMenu(menu, MF_STRING, IDM_ABOUT, L"About...");
@@ -209,6 +236,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR, int)
 	}
 
 	SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+	DarkMode::RefreshAppMode();
 
 	AppState app(hInstance);
 	app.settings.Load();
@@ -258,6 +286,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR, int)
 
 	app.RemoveTrayIcon();
 	RemoveClipboardFormatListener(hwndListener);
+	DarkMode::ReleaseResources();
 
 	Gdiplus::GdiplusShutdown(gdiplusToken);
 

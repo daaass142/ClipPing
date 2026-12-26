@@ -92,6 +92,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="ClipPing.cpp" />
+    <ClCompile Include="DarkMode.cpp" />
     <ClCompile Include="Overlay.cpp" />
     <ClCompile Include="Settings.cpp" />
   </ItemGroup>
@@ -99,6 +100,7 @@
     <ResourceCompile Include="ClipPing.rc" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="DarkMode.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="Overlay.h" />
     <ClInclude Include="Settings.h" />
