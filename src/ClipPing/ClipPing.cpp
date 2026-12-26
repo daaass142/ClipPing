@@ -57,7 +57,7 @@ struct AppState
 						if (VerQueryValue(buffer.get(), L"\\", (void**)&fileInfo, &len))
 						{
 							wchar_t version[64];
-							swprintf_s(version, L"Version %d.%d",
+							swprintf_s(version, L"版本 %d.%d",
 								HIWORD(fileInfo->dwProductVersionMS),
 								LOWORD(fileInfo->dwProductVersionMS));
 							SetDlgItemText(hwnd, IDC_VERSION, version);
@@ -115,10 +115,10 @@ struct AppState
 	{
 		DarkMode::RefreshAppMode();
 		const auto menu = CreatePopupMenu();
-		AppendMenu(menu, MF_STRING, IDM_SETTINGS, L"Settings...");
-		AppendMenu(menu, MF_STRING, IDM_ABOUT, L"About...");
+		AppendMenu(menu, MF_STRING, IDM_SETTINGS, L"设置(&S)...");
+		AppendMenu(menu, MF_STRING, IDM_ABOUT, L"关于(&A)...");
 		AppendMenu(menu, MF_SEPARATOR, 0, nullptr);
-		AppendMenu(menu, MF_STRING, IDM_EXIT, L"Exit");
+		AppendMenu(menu, MF_STRING, IDM_EXIT, L"退出(&X)");
 
 		SetForegroundWindow(hwnd);
 
@@ -139,7 +139,7 @@ struct AppState
 		nid.uID = 1;
 		nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
 		nid.uCallbackMessage = WM_TRAYICON;
-		wcscpy_s(nid.szTip, L"ClipPing");
+		wcscpy_s(nid.szTip, L"ClipPing 剪贴板提示");
 
 		nid.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_CLIPPING));
 
