@@ -8,9 +8,6 @@
 
 #include <shlobj.h>
 
-#pragma comment(lib, "comdlg32.lib")
-#pragma comment(lib, "advapi32.lib")
-
 static const wchar_t* const kRunKey = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 static const wchar_t* const kValueName = L"ClipPing";
 

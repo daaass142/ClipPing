@@ -17,14 +17,6 @@
 #include "Overlay.h"
 #include "Settings.h"
 
-#pragma comment(lib, "user32.lib")
-#pragma comment(lib, "gdi32.lib")
-#pragma comment(lib, "gdiplus.lib")
-#pragma comment(lib, "dwmapi.lib")
-#pragma comment(lib, "shcore.lib")
-#pragma comment(lib, "shell32.lib")
-#pragma comment(lib, "version.lib")
-
 #define WM_TRAYICON     (WM_APP + 1)
 
 struct AppState
