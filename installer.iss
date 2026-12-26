@@ -1,4 +1,4 @@
-#ifndef MyAppVersion
+﻿#ifndef MyAppVersion
   #error "MyAppVersion must be defined. Use /DMyAppVersion=x.y.z"
 #endif
 
@@ -30,7 +30,7 @@ Source: "build\ClipPing.exe"; DestDir: "{app}"; Flags: ignoreversion
 Name: "{group}\ClipPing"; Filename: "{app}\ClipPing.exe"
 
 [Run]
-Filename: "{app}\ClipPing.exe"; Description: "Launch ClipPing"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\ClipPing.exe"; Description: "启动 ClipPing"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 Type: files; Name: "{app}\ClipPing.exe"
